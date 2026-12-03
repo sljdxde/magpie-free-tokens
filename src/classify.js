@@ -2,7 +2,7 @@ import { MAPPING } from "./mapping.js";
 import { BRAND } from "./icons.js";
 import { OFFICIAL_PROVIDERS } from "./allowlist.js";
 
-const KINDS = new Set(["daily", "monthly", "once", "limited", "free"]);
+const KINDS = new Set(["daily", "weekly", "monthly", "once", "limited", "free"]);
 function todayBJ() { return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Shanghai" }); }
 const RANK = { claimed: 4, done: 3, inactive: 2, failed: 1 };
 

@@ -7,6 +7,12 @@ import { buildPayload } from "./classify.js";
 
 function defaultDataPath() { return process.env.FREE_TOKENS_DATA_PATH || fileURLToPath(new URL("../page/data.js", import.meta.url)); }
 function writeAtomic(file, text) { const t = file + ".tmp"; fs.writeFileSync(t, text); fs.renameSync(t, file); }
+function hasGoodPagePayload(file) {
+  try {
+    const text = fs.readFileSync(file, "utf8");
+    return text.includes("window.__FREE_TOKENS__") && !/"error":true/.test(text) && !/\berror:\s*true\b/.test(text);
+  } catch { return false; }
+}
 
 export async function refresh(input, opts = {}) {
   const dir = (opts.configDir || configDir)(input);
@@ -17,7 +23,7 @@ export async function refresh(input, opts = {}) {
   try {
     payload = buildPayload(await getFt(), local);
   } catch (e) {
-    writeAtomic(path, "window.__FREE_TOKENS__ = { error: true, meta: { generatedAt: " + JSON.stringify(new Date().toISOString()) + " } };\n");
+    if (!hasGoodPagePayload(path)) writeAtomic(path, "window.__FREE_TOKENS__ = { error: true, meta: { generatedAt: " + JSON.stringify(new Date().toISOString()) + " } };\n");
     console.error("[free-tokens] fetch failed:", e.message);
     return null;
   }

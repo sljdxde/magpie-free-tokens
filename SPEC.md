@@ -5,6 +5,8 @@
 * 状态：设计已锁定，原型（假数据）已交付；生产数据通道与合规待真机/授权确认
 * 交付物：本规格 + `page/`（可在 magpie 加载的 page 插件骨架，假数据）+ `preview-light.png` / `preview-dark.png`
 
+> **2026-12-03 更新**：上游已把程序端点从 `free-tokens.data`（turbo-stream JSON，现对程序请求拦截）切到 **`free-tokens.md`**（Markdown 开放入口）。当前实现见 `src/freeTokensMd.js`（Markdown → Deal 解析）与 `src/aihot.js`（取数）；`src/turbo.js` 保留作旧端点恢复后的回退链路。本文以下 `.data` / turbo-stream 相关内容为历史调研记录。
+
 ***
 
 ## 1. 目标与范围

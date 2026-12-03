@@ -23,6 +23,22 @@ test("refresh failure writes error marker, returns null", async () => {
   assert.strictEqual(p, null);
   assert.match(fs.readFileSync(out, "utf8"), /error: true/);
 });
+test("refresh failure keeps the last good page payload", async () => {
+  const out = path.join(tmp(), "data.js");
+  const good = 'window.__FREE_TOKENS__ = { error: false, deals: [], meta: {} };\n';
+  fs.writeFileSync(out, good);
+  const p = await refresh({}, { configDir: () => "/x", readLocal: () => ({ providers: [], checkin: {} }), fetchFreeTokens: async () => { throw new Error("boom"); }, dataPath: out });
+  assert.strictEqual(p, null);
+  assert.equal(fs.readFileSync(out, "utf8"), good);
+});
+test("refresh failure overwrites an existing error marker", async () => {
+  const out = path.join(tmp(), "data.js");
+  fs.writeFileSync(out, "window.__FREE_TOKENS__ = { error: true, meta: {} };\n");
+  await refresh({}, { configDir: () => "/x", readLocal: () => ({ providers: [], checkin: {} }), fetchFreeTokens: async () => { throw new Error("still down"); }, dataPath: out });
+  const text = fs.readFileSync(out, "utf8");
+  assert.match(text, /error: true/);
+  assert.doesNotMatch(text, /deals/);
+});
 test("refresh default dataPath via env", async () => {
   const out = path.join(tmp(), "data.js");
   const old = process.env.FREE_TOKENS_DATA_PATH; process.env.FREE_TOKENS_DATA_PATH = out;
